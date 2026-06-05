@@ -1,0 +1,70 @@
+use std::io;
+
+fn main() {
+    let kullanici_adi = "fatma";
+    let sifre = "1234";
+
+    println!("Öğrenci Giriş Sistemi");
+
+    let mut girilen_kullanici = String::new();
+    let mut girilen_sifre = String::new();
+
+    println!("Kullanıcı adını giriniz:");
+    io::stdin()
+        .read_line(&mut girilen_kullanici)
+        .unwrap();
+
+    println!("Şifreyi giriniz:");
+    io::stdin()
+        .read_line(&mut girilen_sifre)
+        .unwrap();
+
+    if girilen_kullanici.trim() == kullanici_adi
+        && girilen_sifre.trim() == sifre
+    {
+        println!("Giriş başarılı.");
+
+        let mut kitaplar: Vec<String> = Vec::new();
+
+        loop {
+            println!("\n1- Kitap Ekle");
+            println!("2- Kitapları Listele");
+            println!("3- Çıkış");
+
+            let mut secim = String::new();
+            io::stdin().read_line(&mut secim).unwrap();
+
+            match secim.trim() {
+                "1" => {
+                    let mut kitap = String::new();
+
+                    println!("Kitap adını giriniz:");
+                    io::stdin().read_line(&mut kitap).unwrap();
+
+                    kitaplar.push(kitap.trim().to_string());
+
+                    println!("Kitap eklendi.");
+                }
+
+                "2" => {
+                    println!("Kitap Listesi:");
+
+                    for kitap in &kitaplar {
+                        println!("{}", kitap);
+                    }
+                }
+
+                "3" => {
+                    println!("Program kapatıldı.");
+                    break;
+                }
+
+                _ => {
+                    println!("Hatalı seçim.");
+                }
+            }
+        }
+    } else {
+        println!("Kullanıcı adı veya şifre yanlış.");
+    }
+}
