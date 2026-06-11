@@ -1,0 +1,204 @@
+use std::io;
+
+fn kitap_listele(kitaplar: &Vec<String>) {
+    println!("\n=== Kitap Listesi ===");
+
+    if kitaplar.is_empty() {
+        println!("Kütüphanede kitap bulunmamaktadır.");
+    } else {
+        for (i, kitap) in kitaplar.iter().enumerate() {
+            println!("{} - {}", i + 1, kitap);
+        }
+    }
+}
+
+fn odunc_listele(odunc_kitaplar: &Vec<String>) {
+    println!("\n=== Ödünç Alınan Kitaplar ===");
+
+    if odunc_kitaplar.is_empty() {
+        println!("Ödünç alınan kitap yok.");
+    } else {
+        for (i, kitap) in odunc_kitaplar.iter().enumerate() {
+            println!("{} - {}", i + 1, kitap);
+        }
+    }
+}
+
+fn kitap_ekle(kitaplar: &mut Vec<String>) {
+    let mut kitap = String::new();
+
+    println!("Eklenecek kitap adı:");
+    io::stdin().read_line(&mut kitap).unwrap();
+
+    let kitap = kitap.trim().to_string();
+
+    if kitaplar.contains(&kitap) {
+        println!("Bu kitap zaten kayıtlı.");
+    } else {
+        kitaplar.push(kitap);
+        println!("Kitap başarıyla eklendi.");
+    }
+}
+
+fn kitap_sil(kitaplar: &mut Vec<String>) {
+    let mut kitap = String::new();
+
+    println!("Silinecek kitap adı:");
+    io::stdin().read_line(&mut kitap).unwrap();
+
+    let kitap = kitap.trim();
+
+    if let Some(index) = kitaplar.iter().position(|x| x == kitap) {
+        kitaplar.remove(index);
+        println!("Kitap silindi.");
+    } else {
+        println!("Kitap bulunamadı.");
+    }
+}
+
+fn kitap_ara(kitaplar: &Vec<String>) {
+    let mut kitap = String::new();
+
+    println!("Aranacak kitap adı:");
+    io::stdin().read_line(&mut kitap).unwrap();
+
+    let kitap = kitap.trim();
+
+    if kitaplar.iter().any(|x| x == kitap) {
+        println!("Kitap kütüphanede mevcut.");
+    } else {
+        println!("Kitap bulunamadı.");
+    }
+}
+
+fn odunc_al(
+    kitaplar: &mut Vec<String>,
+    odunc_kitaplar: &mut Vec<String>,
+) {
+    let mut kitap = String::new();
+
+    println!("Ödünç alınacak kitap:");
+    io::stdin().read_line(&mut kitap).unwrap();
+
+    let kitap = kitap.trim();
+
+    if let Some(index) = kitaplar.iter().position(|x| x == kitap) {
+        let alinan_kitap = kitaplar.remove(index);
+        odunc_kitaplar.push(alinan_kitap);
+
+        println!("Kitap ödünç alındı.");
+    } else {
+        println!("Kitap bulunamadı.");
+    }
+}
+
+fn iade_et(
+    kitaplar: &mut Vec<String>,
+    odunc_kitaplar: &mut Vec<String>,
+) {
+    let mut kitap = String::new();
+
+    println!("İade edilecek kitap:");
+    io::stdin().read_line(&mut kitap).unwrap();
+
+    let kitap = kitap.trim();
+
+    if let Some(index) = odunc_kitaplar.iter().position(|x| x == kitap) {
+        let iade_kitap = odunc_kitaplar.remove(index);
+        kitaplar.push(iade_kitap);
+
+        println!("Kitap iade edildi.");
+    } else {
+        println!("Bu kitap ödünç alınmamış.");
+    }
+}
+
+fn main() {
+    let kullanici_adi = "fatma";
+    let sifre = "1234";
+
+    println!("=== Kütüphane Yönetim Sistemi ===");
+
+    let mut girilen_kullanici = String::new();
+    let mut girilen_sifre = String::new();
+
+    println!("Kullanıcı adı:");
+    io::stdin()
+        .read_line(&mut girilen_kullanici)
+        .unwrap();
+
+    println!("Şifre:");
+    io::stdin()
+        .read_line(&mut girilen_sifre)
+        .unwrap();
+
+    if girilen_kullanici.trim() == kullanici_adi
+        && girilen_sifre.trim() == sifre
+    {
+        println!("Giriş başarılı.");
+
+        let mut kitaplar = vec![
+            String::from("Rust Programlama"),
+            String::from("Veri Yapıları"),
+            String::from("Algoritmalar"),
+        ];
+
+        let mut odunc_kitaplar: Vec<String> = Vec::new();
+
+        loop {
+            println!("\n=== MENÜ ===");
+            println!("1 - Kitap Ekle");
+            println!("2 - Kitapları Listele");
+            println!("3 - Kitap Sil");
+            println!("4 - Kitap Ara");
+            println!("5 - Kitap Ödünç Al");
+            println!("6 - Kitap İade Et");
+            println!("7 - Ödünç Alınan Kitapları Listele");
+            println!("8 - Çıkış");
+
+            let mut secim = String::new();
+            io::stdin().read_line(&mut secim).unwrap();
+
+            match secim.trim() {
+                "1" => kitap_ekle(&mut kitaplar),
+
+                "2" => kitap_listele(&kitaplar),
+
+                "3" => kitap_sil(&mut kitaplar),
+
+                "4" => kitap_ara(&kitaplar),
+
+                "5" => odunc_al(
+                    &mut kitaplar,
+                    &mut odunc_kitaplar,
+                ),
+
+                "6" => iade_et(
+                    &mut kitaplar,
+                    &mut odunc_kitaplar,
+                ),
+
+                "7" => odunc_listele(&odunc_kitaplar),
+
+                "8" => {
+                    println!("\nProgram kapatılıyor...");
+                    println!(
+                        "Kütüphanedeki kitap sayısı: {}",
+                        kitaplar.len()
+                    );
+                    println!(
+                        "Ödünç verilen kitap sayısı: {}",
+                        odunc_kitaplar.len()
+                    );
+                    break;
+                }
+
+                _ => {
+                    println!("Geçersiz seçim yaptınız.");
+                }
+            }
+        }
+    } else {
+        println!("Kullanıcı adı veya şifre yanlış.");
+    }
+}
